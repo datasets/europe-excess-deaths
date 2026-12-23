@@ -1,7 +1,7 @@
 {
   "name": "europe-excess-deaths",
   "title": "Excess Deaths by Country in Europe",
-  "description": "How many more people than usual died in each European country, month by month since January 2020. The EU had about 1.8 million more deaths than usual between March 2020 and April 2023.",
+  "description": "The EU had about 1.8 million more deaths than usual between March 2020 and April 2023. How far deaths were above or below normal in 31 European countries, month by month since January 2020.",
   "keywords": [
     "excess deaths by country",
     "excess mortality europe",
