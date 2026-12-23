@@ -1,0 +1,737 @@
+{
+  "name": "europe-excess-deaths",
+  "title": "Excess Deaths by Country in Europe",
+  "description": "How many more people than usual died in each European country, month by month since January 2020. The EU had about 1.8 million more deaths than usual between March 2020 and April 2023.",
+  "keywords": [
+    "excess deaths by country",
+    "excess mortality europe",
+    "covid excess deaths",
+    "excess deaths by month",
+    "eurostat excess mortality",
+    "excess deaths romania",
+    "excess deaths sweden",
+    "deaths above average europe"
+  ],
+  "licenses": [
+    {
+      "name": "CC-BY-4.0",
+      "title": "Creative Commons Attribution 4.0. Source: Eurostat.",
+      "path": "https://ec.europa.eu/eurostat/web/main/help/copyright-notice"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Eurostat, Excess mortality by month (demo_mexrt)",
+      "path": "https://ec.europa.eu/eurostat/databrowser/view/demo_mexrt/default/table"
+    },
+    {
+      "title": "Eurostat, Deaths by month (demo_mmonth)",
+      "path": "https://ec.europa.eu/eurostat/databrowser/view/demo_mmonth/default/table"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "quarterly",
+    "workflow": ".github/workflows/update.yml",
+    "maxLagDays": 150,
+    "gate": {
+      "minRows": 2510,
+      "key": [
+        "country",
+        "month"
+      ],
+      "dateField": "month",
+      "maxKeyLoss": 0,
+      "resources": {
+        "data/european-union.csv": {
+          "minRows": 81,
+          "key": [
+            "area",
+            "month"
+          ],
+          "dateField": "month",
+          "maxKeyLoss": 0
+        },
+        "data/summary.csv": {
+          "minRows": 31,
+          "key": [
+            "country"
+          ],
+          "dateField": "latest_month",
+          "maxKeyLoss": 0
+        }
+      }
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "path": "data/countries.csv",
+      "name": "countries",
+      "title": "Excess deaths by country and month",
+      "mediatype": "text/csv",
+      "format": "csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "country",
+          "month"
+        ],
+        "fields": [
+          {
+            "name": "country",
+            "type": "string",
+            "description": "Country name.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "iso2",
+            "type": "string",
+            "description": "Two-letter ISO country code."
+          },
+          {
+            "name": "iso3",
+            "type": "string",
+            "description": "Three-letter ISO country code."
+          },
+          {
+            "name": "eu_member",
+            "type": "boolean",
+            "description": "Whether the country is a member of the European Union now."
+          },
+          {
+            "name": "month",
+            "type": "yearmonth",
+            "description": "Month, YYYY-MM.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "excess_pct",
+            "type": "number",
+            "description": "Deaths from all causes above (or, if negative, below) the average for the same calendar month in 2016-2019, as published by Eurostat. Percent."
+          },
+          {
+            "name": "average_deaths_2016_2019",
+            "type": "integer",
+            "description": "Average number of deaths in this calendar month over 2016-2019, from Eurostat's deaths by month. Number of deaths."
+          },
+          {
+            "name": "extra_deaths",
+            "type": "integer",
+            "description": "Deaths above or below that average: excess_pct times average_deaths_2016_2019, worked out by DataHub. Number of deaths."
+          },
+          {
+            "name": "status",
+            "type": "string",
+            "description": "Eurostat's flags in words: provisional, estimated, break in series. Blank if none."
+          }
+        ]
+      }
+    },
+    {
+      "path": "data/summary.csv",
+      "name": "summary",
+      "title": "Worst month, pandemic total and latest year for each country",
+      "mediatype": "text/csv",
+      "format": "csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "country"
+        ],
+        "fields": [
+          {
+            "name": "country",
+            "type": "string",
+            "description": "Country name.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "iso2",
+            "type": "string",
+            "description": "Two-letter ISO country code."
+          },
+          {
+            "name": "iso3",
+            "type": "string",
+            "description": "Three-letter ISO country code."
+          },
+          {
+            "name": "eu_member",
+            "type": "boolean",
+            "description": "Whether the country is a member of the European Union now."
+          },
+          {
+            "name": "worst_month",
+            "type": "yearmonth",
+            "description": "Month with the highest excess_pct since January 2020, YYYY-MM."
+          },
+          {
+            "name": "worst_month_excess_pct",
+            "type": "number",
+            "description": "Excess deaths in that month. Percent above the 2016-2019 average for the month."
+          },
+          {
+            "name": "mar_2020_to_apr_2023_excess_pct",
+            "type": "number",
+            "description": "Deaths from March 2020 to April 2023 added together, compared with the 2016-2019 average for the same months. Percent above average."
+          },
+          {
+            "name": "mar_2020_to_apr_2023_extra_deaths",
+            "type": "integer",
+            "description": "Extra deaths from March 2020 to April 2023 added together, less any months below average. Number of deaths."
+          },
+          {
+            "name": "latest_month",
+            "type": "yearmonth",
+            "description": "Latest month with a figure, YYYY-MM."
+          },
+          {
+            "name": "latest_12_months_excess_pct",
+            "type": "number",
+            "description": "Deaths in the 12 months to latest_month, compared with the 2016-2019 average for the same months. Percent above or below average."
+          }
+        ]
+      }
+    },
+    {
+      "path": "data/european-union.csv",
+      "name": "european-union",
+      "title": "The 27 EU countries together, by month",
+      "mediatype": "text/csv",
+      "format": "csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "area",
+          "month"
+        ],
+        "fields": [
+          {
+            "name": "area",
+            "type": "string",
+            "description": "The 27 countries now in the European Union.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "month",
+            "type": "yearmonth",
+            "description": "Month, YYYY-MM.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "excess_pct",
+            "type": "number",
+            "description": "Deaths above the 2016-2019 average for the month, worked out by DataHub by adding up the 27 countries in countries.csv. Percent. Blank if any country is missing."
+          },
+          {
+            "name": "extra_deaths",
+            "type": "integer",
+            "description": "Extra deaths in the 27 countries added together. Number of deaths. Blank if any country is missing."
+          },
+          {
+            "name": "excess_pct_eurostat",
+            "type": "number",
+            "description": "Eurostat's own figure for the EU. Percent. In January 2020, December 2021 and December 2022 it does not fit Eurostat's figures for the countries."
+          },
+          {
+            "name": "eurostat_status",
+            "type": "string",
+            "description": "Eurostat's flags in words: provisional, estimated, break in series. Blank if none."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "eu-extra-deaths",
+      "title": "The EU had 1.8 million more deaths than usual from March 2020 to April 2023",
+      "description": "Deaths each month in the 27 EU countries above or below the 2016–2019 average for the month. The worst was November 2020, with about 150,000 extra deaths, 40% above average. Deaths are still about 4% above that average, partly because Europe's population is larger and older than it was.",
+      "resources": [
+        "european-union"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 360,
+        "transform": [
+          {
+            "filter": "isValid(datum.extra_deaths) && datum.extra_deaths !== ''"
+          },
+          {
+            "calculate": "isDate(datum.month) ? datetime(utcyear(datum.month), utcmonth(datum.month), 1) : datetime(toNumber(substring(datum.month, 0, 4)), toNumber(substring(datum.month, 5, 7)) - 1, 1)",
+            "as": "x"
+          },
+          {
+            "calculate": "toNumber(datum.extra_deaths) / 1000",
+            "as": "v"
+          },
+          {
+            "calculate": "datum.x >= datetime(2020, 2, 1) && datum.x < datetime(2023, 4, 1) ? 'in' : 'out'",
+            "as": "p"
+          }
+        ],
+        "encoding": {
+          "x": {
+            "field": "x",
+            "type": "temporal",
+            "title": null,
+            "axis": {
+              "grid": false,
+              "format": "%Y",
+              "tickCount": 8
+            }
+          },
+          "y": {
+            "field": "v",
+            "type": "quantitative",
+            "title": "Extra deaths per month (thousands)",
+            "axis": {
+              "tickCount": 6,
+              "format": ",.0f"
+            }
+          }
+        },
+        "layer": [
+          {
+            "mark": {
+              "type": "bar",
+              "width": 6
+            },
+            "encoding": {
+              "color": {
+                "condition": {
+                  "test": "datum.p === 'in'",
+                  "value": "#111827"
+                },
+                "value": "#b6bcc6"
+              },
+              "tooltip": [
+                {
+                  "field": "x",
+                  "type": "temporal",
+                  "title": "Month",
+                  "format": "%b %Y"
+                },
+                {
+                  "field": "v",
+                  "title": "Extra deaths (thousands)",
+                  "format": ",.0f"
+                }
+              ]
+            }
+          },
+          {
+            "data": {
+              "values": [
+                {
+                  "month": "2022-02",
+                  "v": 128,
+                  "t": "March 2020 to April 2023:\n1.8 million extra deaths"
+                }
+              ]
+            },
+            "transform": [
+              {
+                "calculate": "isDate(datum.month) ? datetime(utcyear(datum.month), utcmonth(datum.month), 1) : datetime(toNumber(substring(datum.month, 0, 4)), toNumber(substring(datum.month, 5, 7)) - 1, 1)",
+                "as": "x"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "fontSize": 12.5,
+              "fontWeight": "bold",
+              "color": "#111827",
+              "lineBreak": "\n"
+            },
+            "encoding": {
+              "text": {
+                "field": "t"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "worst-months",
+      "title": "Deaths in Romania were 111% above normal in October 2021, more than double",
+      "description": "Deaths from all causes each month, compared with the 2016–2019 average for the same month. Spain was hit hardest in April 2020, at 81% above average, and Poland in November 2020, at 97%. Romania's peak is the highest of any country except tiny Liechtenstein. Shown to the end of 2023.",
+      "resources": [
+        "countries"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 360,
+        "transform": [
+          {
+            "filter": {
+              "field": "country",
+              "oneOf": [
+                "Romania",
+                "Poland",
+                "Spain"
+              ]
+            }
+          },
+          {
+            "filter": "isValid(datum.excess_pct) && datum.excess_pct !== ''"
+          },
+          {
+            "calculate": "isDate(datum.month) ? datetime(utcyear(datum.month), utcmonth(datum.month), 1) : datetime(toNumber(substring(datum.month, 0, 4)), toNumber(substring(datum.month, 5, 7)) - 1, 1)",
+            "as": "x"
+          },
+          {
+            "filter": "datum.x < datetime(2024, 0, 1)"
+          },
+          {
+            "calculate": "toNumber(datum.excess_pct) / 1",
+            "as": "v"
+          },
+          {
+            "calculate": "datum.country === 'Romania' ? 'Romania' : datum.country === 'Poland' ? 'Poland' : datum.country === 'Spain' ? 'Spain' : ''",
+            "as": "lab"
+          },
+          {
+            "calculate": "datum.lab === 'Romania' ? 0 : datum.lab === 'Poland' ? 0 : datum.lab === 'Spain' ? 0 : 0",
+            "as": "ldy"
+          }
+        ],
+        "encoding": {
+          "x": {
+            "field": "x",
+            "type": "temporal",
+            "title": null,
+            "axis": {
+              "grid": false,
+              "tickCount": "year",
+              "format": "%Y"
+            },
+            "scale": {
+              "nice": false
+            }
+          }
+        },
+        "layer": [
+          {
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2
+            },
+            "encoding": {
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "title": "Deaths above or below the 2016–2019 average (%)",
+                "scale": {
+                  "zero": true
+                },
+                "axis": {
+                  "tickCount": 6,
+                  "format": ".0f"
+                }
+              },
+              "color": {
+                "field": "lab",
+                "type": "nominal",
+                "legend": null,
+                "scale": {
+                  "domain": [
+                    "Romania",
+                    "Poland",
+                    "Spain"
+                  ],
+                  "range": [
+                    "#111827",
+                    "#c2410c",
+                    "#2563eb"
+                  ]
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "lab",
+                  "title": "Country"
+                },
+                {
+                  "field": "x",
+                  "title": "Date",
+                  "type": "temporal",
+                  "format": "%b %Y"
+                },
+                {
+                  "field": "v",
+                  "title": "Deaths above or below the 2016–2019 average (%)",
+                  "format": "+.0f"
+                }
+              ]
+            }
+          },
+          {
+            "data": {
+              "values": [
+                {
+                  "month": "2021-10",
+                  "v": 110.8,
+                  "t": "Romania +111%\nOct 2021"
+                }
+              ]
+            },
+            "transform": [
+              {
+                "calculate": "isDate(datum.month) ? datetime(utcyear(datum.month), utcmonth(datum.month), 1) : datetime(toNumber(substring(datum.month, 0, 4)), toNumber(substring(datum.month, 5, 7)) - 1, 1)",
+                "as": "x"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 10,
+              "dy": 4,
+              "lineBreak": "\n",
+              "fontSize": 12.5,
+              "fontWeight": "bold",
+              "color": "#111827"
+            },
+            "encoding": {
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "title": "Deaths above or below the 2016–2019 average (%)",
+                "scale": {
+                  "zero": true
+                },
+                "axis": {
+                  "tickCount": 6,
+                  "format": ".0f"
+                }
+              },
+              "text": {
+                "field": "t"
+              }
+            }
+          },
+          {
+            "data": {
+              "values": [
+                {
+                  "month": "2020-11",
+                  "v": 97.0,
+                  "t": "Poland +97%\nNov 2020"
+                }
+              ]
+            },
+            "transform": [
+              {
+                "calculate": "isDate(datum.month) ? datetime(utcyear(datum.month), utcmonth(datum.month), 1) : datetime(toNumber(substring(datum.month, 0, 4)), toNumber(substring(datum.month, 5, 7)) - 1, 1)",
+                "as": "x"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 10,
+              "dy": 4,
+              "lineBreak": "\n",
+              "fontSize": 12.5,
+              "fontWeight": "bold",
+              "color": "#c2410c"
+            },
+            "encoding": {
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "title": "Deaths above or below the 2016–2019 average (%)",
+                "scale": {
+                  "zero": true
+                },
+                "axis": {
+                  "tickCount": 6,
+                  "format": ".0f"
+                }
+              },
+              "text": {
+                "field": "t"
+              }
+            }
+          },
+          {
+            "data": {
+              "values": [
+                {
+                  "month": "2020-04",
+                  "v": 80.8,
+                  "t": "Spain +81%\nApr 2020"
+                }
+              ]
+            },
+            "transform": [
+              {
+                "calculate": "isDate(datum.month) ? datetime(utcyear(datum.month), utcmonth(datum.month), 1) : datetime(toNumber(substring(datum.month, 0, 4)), toNumber(substring(datum.month, 5, 7)) - 1, 1)",
+                "as": "x"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 8,
+              "dy": 4,
+              "lineBreak": "\n",
+              "fontSize": 12.5,
+              "fontWeight": "bold",
+              "color": "#2563eb"
+            },
+            "encoding": {
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "title": "Deaths above or below the 2016–2019 average (%)",
+                "scale": {
+                  "zero": true
+                },
+                "axis": {
+                  "tickCount": 6,
+                  "format": ".0f"
+                }
+              },
+              "text": {
+                "field": "t"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "pandemic-total",
+      "title": "Poland had 19% more deaths than usual from March 2020 to April 2023, Sweden 4%",
+      "description": "Deaths from March 2020, when the Covid pandemic was declared, to April 2023, compared with the 2016–2019 average for the same months. Cyprus is highest at 20%, but its population also grew fast. Sweden is lowest. The figures don't allow for changes in the number or age of people. Liechtenstein (10%) is left out.",
+      "resources": [
+        "summary"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": {
+          "step": 20
+        },
+        "transform": [
+          {
+            "filter": "datum.country !== 'Liechtenstein'"
+          },
+          {
+            "filter": "isValid(datum.mar_2020_to_apr_2023_excess_pct) && datum.mar_2020_to_apr_2023_excess_pct !== ''"
+          },
+          {
+            "calculate": "(toNumber(datum.mar_2020_to_apr_2023_excess_pct)) / 1",
+            "as": "v"
+          },
+          {
+            "calculate": "datum.country",
+            "as": "lab"
+          }
+        ],
+        "encoding": {
+          "y": {
+            "field": "lab",
+            "type": "nominal",
+            "title": null,
+            "sort": {
+              "field": "v",
+              "op": "max",
+              "order": "descending"
+            },
+            "axis": {
+              "ticks": false,
+              "domain": false,
+              "labelLimit": 220,
+              "labelFontSize": 12
+            }
+          },
+          "x": {
+            "field": "v",
+            "type": "quantitative",
+            "title": "Deaths above the 2016–2019 average, March 2020 to April 2023 (%)",
+            "axis": {
+              "tickCount": 6,
+              "grid": false
+            },
+            "scale": {
+              "domainMax": 22
+            }
+          }
+        },
+        "layer": [
+          {
+            "mark": {
+              "type": "bar"
+            },
+            "encoding": {
+              "color": {
+                "condition": {
+                  "test": {
+                    "field": "lab",
+                    "oneOf": [
+                      "Poland",
+                      "Italy",
+                      "Germany",
+                      "Spain",
+                      "France",
+                      "Sweden"
+                    ]
+                  },
+                  "value": "#111827"
+                },
+                "value": "#b6bcc6"
+              },
+              "tooltip": [
+                {
+                  "field": "lab",
+                  "title": "Country"
+                },
+                {
+                  "field": "v",
+                  "title": "Deaths above the 2016–2019 average, March 2020 to April 2023 (%)",
+                  "format": ".0f"
+                }
+              ]
+            }
+          },
+          {
+            "mark": {
+              "type": "text",
+              "align": {
+                "expr": "datum.v < 0 ? 'right' : 'left'"
+              },
+              "dx": {
+                "expr": "datum.v < 0 ? -5 : 5"
+              },
+              "fontSize": 12,
+              "color": "#111827"
+            },
+            "encoding": {
+              "text": {
+                "field": "v",
+                "type": "quantitative",
+                "format": ".0f"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

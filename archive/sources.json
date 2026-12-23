@@ -1,0 +1,18 @@
+{
+  "retrieved": "2026-12-23",
+  "userAgent": "datahub-commons-refresh/1.0 (+https://github.com/datasets; hello@datahub.io)",
+  "files": [
+    {
+      "name": "excess.csv",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/DEMO_MEXRT/M.PC.?format=SDMX-CSV",
+      "bytes": 166361,
+      "sha256": "3fa79e7ef91b161df6e88ff6e663859854e5d6510b4978be74f287ccac624773"
+    },
+    {
+      "name": "deaths-2016-2019.csv",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/DEMO_MMONTH/A.NR..?format=SDMX-CSV&startPeriod=2016&endPeriod=2019",
+      "bytes": 188951,
+      "sha256": "f0d0e87105bae3dc4f687e7b2e88133c9f1ddb6f31bd157a224de57e7aaad38d"
+    }
+  ]
+}
